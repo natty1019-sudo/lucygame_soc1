@@ -380,6 +380,11 @@ body{background:var(--paper) linear-gradient(0deg,transparent 0 47px,#e9e1d2 47p
 .st-goal b,.goal b{flex:none;background:var(--r);color:var(--k);border-radius:999px;padding:0 9px;font-size:.9em}
 .how{margin-top:8px;padding:6px 16px;font-size:16px}
 .opts:not(.pics):not(.tiles) .opt{min-height:0!important;height:auto!important}
+
+/* 視窗內容太長時：可以捲動，按鈕固定在底部 */
+.ov{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov .box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov .box>.btns{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 16px;background:inherit;z-index:2;box-shadow:0 -10px 12px -10px #0003}
 </style>
 </head>
 <body>
@@ -1045,7 +1050,7 @@ function houseHTML(){return `<h1>偵探衣櫃</h1><p class="sub">用偵探幣幫
  <div class="bkr"><button class="pb ${rsArm?'sure':''}" data-act="bkrestore">${rsArm?'確定要用備份取代目前進度？再按一次':'還原'}</button></div>
  ${bkMsg?`<p class="bkm">${esc(bkMsg)}</p>`:''}</div>
  <h3>常錯的字詞</h3>${(()=>{const w=Object.entries(S.wrong||{}).sort((x,y)=>y[1].n-x[1].n).slice(0,20);return w.length?`<p>這些是 ${esc(S.name||'孩子')} 曾經用猜的才答對的題目，次數越多代表越不熟，可以陪她多念幾次：</p><ol class="wl">${w.map(([k,e])=>`<li><b>${esc(k)}</b> <small>${esc(e.l)}</small><span>猜了 ${e.n} 次${e.ok?`・後來一次答對 ${e.ok} 次`:''}</span></li>`).join('')}</ol><button class="pb" data-act="wclear">${wcArm?'確定要清除紀錄？再按一次':'清除這份紀錄'}</button>`:'<p>目前還沒有猜錯的紀錄。</p>'})()}
- <h3>說明</h3><p>・所有關卡都已開放，可以直接從孩子目前上到的課開始。<br>・題目依南一版三上社會各課重點自編：第一單元我的新學習、第二單元學校生活、第三單元我的家庭、第四單元與人共好，共 10 個案件。用詞以課本重點為準，考前仍建議對照課本和習作。<br>・每個案件有三關：蒐證（是非題）、問話（選擇題）、破案（情境判斷與排順序）；完成前一關才會開放下一關。每次出的題目順序都不一樣。按題目旁的喇叭可以把題目唸出來。<br>・一次就答對 +10 偵探幣；點錯幾次才猜到只有 +2，而且這題會在這一步最後「再挑戰」一次，要一次答對才算學會（+8）。線索卡只有在一次答對時才會多一張，所以亂點破不了案。<br>・每完成一步 +10；第一次完成蒐證／問話／破案各得 +30／+40／+50。<br>・特別配件要拿到指定的偵探徽章才能免費領取，條件在「案件簿」頁。<br>・請一律從主畫面的圖示開遊戲，進度才不會被 Safari 清掉。</p>
+ <h3>說明</h3><p>・所有關卡都已開放，可以直接從孩子目前上到的課開始。<br>・題目依南一版三上社會各課重點自編：第一單元我的新學習、第二單元學校生活、第三單元我的家庭、第四單元與人共好，共 10 個案件。用詞以課本重點為準，考前仍建議對照課本和習作。<br>・每個案件有三關：蒐證（是非題）、問話（選擇題）、破案（情境判斷與排順序）；完成前一關才會開放下一關。每次出的題目順序都不一樣。題目、故事和新手教學都不會唸出來，讓孩子自己閱讀。<br>・一次就答對 +10 偵探幣；點錯幾次才猜到只有 +2，而且這題會在這一步最後「再挑戰」一次，要一次答對才算學會（+8）。線索卡只有在一次答對時才會多一張，所以亂點破不了案。<br>・每完成一步 +10；第一次完成蒐證／問話／破案各得 +30／+40／+50。<br>・特別配件要拿到指定的偵探徽章才能免費領取，條件在「案件簿」頁。<br>・請一律從主畫面的圖示開遊戲，進度才不會被 Safari 清掉。</p>
  <button class="${resetArm?'sure':''}" data-act="reset">${resetArm?'確定要清除全部進度嗎？再按一次':'清除進度重新開始'}</button></details>`}
 function render(){renderTop();const a=$('#app');a.innerHTML=view==='map'?mapHTML():view==='battle'?battleHTML():view==='house'?houseHTML():view==='medals'?medalsHTML():createHTML()}
 function go(v){closeOv();view=v;resetArm=false;rsArm=false;parentOpen=false;bkMsg='';bkCode='';render();scrollTo(0,0)}
@@ -1242,7 +1247,7 @@ function DSN(L,k){return {en:['Clues','Interview','Case Closed'][k-1],zh:['蒐�
 /* 題目不自動朗讀；按喇叭才唸（國語女聲） */
 let ZHV=null;function pickZh(){try{const vs=speechSynthesis.getVoices()||[],zh=vs.filter(v=>/zh[-_](TW|Hant)/i.test(v.lang)||/Mei-Jia|美佳|Hanhan|HsiaoChen|曉臻|Yating/i.test(v.name));ZHV=zh.find(v=>/Mei-Jia|美佳|HsiaoChen|曉臻|Hanhan|Yating/i.test(v.name))||zh[0]||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
 try{pickZh();speechSynthesis.addEventListener('voiceschanged',pickZh)}catch(e){}
-function speak(t){if(!t||!S.voice)return;try{playMode();const s=speechSynthesis;if(!ZHV)pickZh();if(s.speaking||s.pending)s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(ZHV)u.voice=ZHV;u.rate=.95;u.pitch=1.1;s.speak(u)}catch(e){}}
+function speak(t){return;if(!t||!S.voice)return;try{playMode();const s=speechSynthesis;if(!ZHV)pickZh();if(s.speaking||s.pending)s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(ZHV)u.voice=ZHV;u.rate=.95;u.pitch=1.1;s.speak(u)}catch(e){}}
 function prepQ(){const q=cur();B.miss=0;B.lock=false;
  if(q.t==='order'){let p;do{p=shuffle(q.words.map((w,k)=>({w,k})))}while(q.words.length>1&&p.every((x,k)=>x.k===k));B.pool=p;B.got=0}
  else{B.opts=q.tf?q.opts.map((o,k)=>({o,k})).sort((a,b)=>a.o==='fig:yes'?-1:1):shuffle(q.opts.map((o,k)=>({o,k})));B.bad=new Set()}}
@@ -1271,7 +1276,7 @@ function sceneHTML(){const L=B.L,col=COL[L.id];return `<div class="scene" id="sc
 function battleHTML(){const L=B.L,q=cur();
  return `<div class="bh"><button class="back" data-act="map">← 偵探小鎮</button><div><b>${esc(L.case)}</b>　<b>第 ${B.k} 關・${LAYER_NAMES[B.k-1]}</b></div></div>${STORY[L.id]&&STORY[L.id].goal?`<div class="goal"><b>任務</b>${esc(STORY[L.id].goal)}</div>`:''}${sceneHTML()}
  <div class="q"><div class="stg">${B.stages.map((s,k)=>`<span class="${k<B.si?'d':k===B.si?'c':''}">${k<B.si?'✓':'○'} 第${k+1}步 ${esc(s.title)}</span>`).join('')}</div>
- ${q.redo?`<div class="redo">再挑戰：這一題剛剛是猜的，這次要一次答對喔！</div>`:''}<div class="qp">${q.say?'<button class="say" data-act="say" aria-label="唸給我聽">'+SPK+'</button>':''}<span>${esc(q.p)}</span></div>
+ ${q.redo?`<div class="redo">再挑戰：這一題剛剛是猜的，這次要一次答對喔！</div>`:''}<div class="qp"><span>${esc(q.p)}</span></div>
  ${q.show?`<div class="show case ${q.sm?'sm':''}">${esc(q.show)}</div>`:''}${bodyHTML(q)}<div class="qn">完成 ${B.done} / ${B.total}${B.stages[B.si].qs.length-B.qi>1?`・這一步還有 ${B.stages[B.si].qs.length-B.qi-1} 題`:''}</div></div>`}
 function levelClearA(){const L=B.L,k=B.k,rec=S.lv[L.id]||{clears:0},key=k===1?'clears':'c'+k,first=!rec[key],before=lvl();rec[key]=(rec[key]||0)+1;S.lv[L.id]=rec;const bonus=first?[30,40,50][k-1]:10;S.pts+=bonus;B.earned+=bonus;
  if(!B.mist)S.st.perfect++;save();const got=checkMedals();renderTop();const up=lvl()>before;
@@ -1390,7 +1395,7 @@ const TUT=[['office',[['dragon',100],['me',230]],'小龍顧問：「歡迎加入
  ['office',[['dragon',160]],'小龍顧問：「先到『偵探小鎮』選一個案件。每個案件開頭，都會告訴你這次的任務。」'],
  ['office',[['dragon',100],['me',230,'?']],'小龍顧問：「每個案件有三關：蒐證，判斷線索對不對；問話，選出正確答案；破案，決定怎麼做最好。」'],
  ['office',[['dragon',160,'!']],'小龍顧問：「一次就答對，推理板就多一張線索卡。亂猜答對的題目，最後會再考一次喔！」'],
- ['office',[['dragon',100],['me',230]],'小龍顧問：「看不懂題目，就按旁邊的喇叭，我會唸給你聽。破案最後還有『推理時間』，要用線索找出真相！」'],
+ ['office',[['dragon',100],['me',230]],'小龍顧問：「題目要看清楚再回答喔！破案最後還有『推理時間』，要用線索找出真相！」'],
  ['office',[['thief',160]],'小龍顧問：「對了……聽說有個怪盜，會把深藍色的卡片藏在漫畫裡。看到就點它！」'],
  ['office',[['dragon',100,'happy'],['me',230,'happy']],'小龍顧問：「答對賺偵探幣，可以到『偵探衣櫃』買裝備；蓋的章和卡片都收在『案件簿』。出發吧！」']];
 
@@ -1422,7 +1427,7 @@ function storyHTML(){const p=ST.panels[ST.i],[bg,cast,txt,card]=p,L=ST.L,showCar
  const sp=txt.match(/^([^：]{1,6})：(.*)$/);
  return `<div class="story"><div class="st-h"><small>${esc(L.case)}</small><b>${esc(ST.title)}</b></div>${goal?`<div class="st-goal"><b>任務</b>${esc(goal)}</div>`:''}<div class="st-p"><svg viewBox="0 0 320 180" aria-hidden="true">${BG[bg]||''}${cast.map(castSVG).join('')}${showCard?cardSVG(...card):''}<rect x="1.5" y="1.5" width="317" height="177" rx="10" fill="none" ${SK} stroke-width="3"/></svg></div>
  <div class="st-t">${sp?`<b>${esc(sp[1])}</b>${esc(sp[2])}`:esc(txt)}</div><div class="st-n">${ST.panels.map((_,k)=>`<i class="${k===ST.i?'on':''}"></i>`).join('')}</div>
- <div class="btns"><button class="go w" data-act="stskip">跳過</button><button class="go w" data-act="stsay">再唸一次</button><button class="go" data-act="stnext">${ST.i<ST.panels.length-1?'下一格 ▶':ST.last}</button></div></div>`}
+ <div class="btns"><button class="go w" data-act="stskip">跳過</button><button class="go" data-act="stnext">${ST.i<ST.panels.length-1?'下一格 ▶':ST.last}</button></div></div>`}
 function playStory(panels,L,title,last,done){if(!panels||!panels.length){done&&done();return}ST={panels,L,i:0,title,last,done};overlay(storyHTML());speak(panels[0][2])}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||!ST)return;const a=t.dataset.act;
  if(a==='stnext'){e.stopPropagation();ST.i++;if(ST.i>=ST.panels.length){const d=ST.done;ST=null;closeOv();try{speechSynthesis.cancel()}catch(x){}d&&d();return}stRender();speak(ST.panels[ST.i][2])}
